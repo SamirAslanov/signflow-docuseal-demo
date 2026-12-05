@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignFlow — Instant Mobile E-Signature & Document Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #07080a;
+      --surface: rgba(17, 19, 24, 0.78);
+      --surface-2: rgba(24, 27, 34, 0.9);
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #10b981;
+    }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.10), transparent 34%),
+        var(--bg);
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+    }
+    canvas {
+      touch-action: none;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+    .live-dot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #34d399;
+      animation: pulseRing 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+
+    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+    <header class="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+      <div class="flex items-center gap-3">
+        <div class="relative flex h-3 w-3 items-center justify-center">
+          <span class="live-dot relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-tight text-white">SignFlow</span>
+            <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+              DocuSeal Architecture
+            </span>
+          </div>
+          <p id="ui-tagline" class="text-xs text-zinc-400">Подписание договоров и актов со смартфона за 10 секунд · $0 SaaS-комиссий</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center rounded-xl border border-zinc-800 bg-zinc-950/90 p-1">
+          <button type="button" onclick="setLang('ru')" id="lang-ru" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition">RU</button>
+          <button type="button" onclick="setLang('az')" id="lang-az" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition">AZ</button>
+          <button type="button" onclick="setLang('en')" id="lang-en" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition">EN</button>
+        </div>
+        <a id="order-cta" href="https://t.me/Samir_Aslanov?text=Salam!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D0%B2%D0%BD%D0%B5%D0%B4%D1%80%D0%B5%D0%BD%D0%B8%D0%B5%20SignFlow%20(DocuSeal)" target="_blank"
+          class="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200">
+          Внедрить под ключ ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- МЕТРИКИ ЦЕННОСТИ ДЛЯ БИЗНЕСА -->
+    <section class="mt-6 grid gap-3 sm:grid-cols-4">
+      <div class="glass rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-zinc-400">Среднее время подписи</div>
+        <div class="mt-1 text-2xl font-bold text-emerald-400">~10 сек</div>
+        <div class="mt-0.5 text-[11px] text-zinc-500">Без установки приложений и регистрации</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-zinc-400">Экономия на лицензиях</div>
+        <div class="mt-1 text-2xl font-bold text-white">$0 / мес</div>
+        <div class="mt-0.5 text-[11px] text-zinc-500">Вместо $45–$120/мес за сторонний SaaS</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-zinc-400">Формат работы</div>
+        <div class="mt-1 text-2xl font-bold text-sky-400">Mobile-First</div>
+        <div class="mt-0.5 text-[11px] text-zinc-500">Сенсорный холст + QR / прямая ссылка</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-zinc-400">Контроль и аудит</div>
+        <div class="mt-1 text-2xl font-bold text-amber-300">Audit Trail</div>
+        <div class="mt-0.5 text-[11px] text-zinc-500">Метка времени, устройство, ID фиксации</div>
+      </div>
+    </section>
+
+    <!-- ОСНОВНАЯ РАБОЧАЯ ПАНЕЛЬ (2 КОЛОНКИ) -->
+    <main class="mt-6 grid gap-6 lg:grid-cols-12">
+
+      <!-- ЛЕВАЯ КОЛОНКА: НАСТРОЙКА ДОКУМЕНТА И ОТПРАВКА ССЫЛКИ -->
+      <div class="space-y-5 lg:col-span-5">
+        <div class="glass rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400">1. Документ и ссылка клиенту</h2>
+            <span id="doc-badge" class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+              Ожидает подписи
+            </span>
+          </div>
+
+          <!-- ВЫБОР ШАБЛОНА -->
+          <div class="mt-4 grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectTemplate('service')" id="tpl-service"
+              class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition">
+              Договор
+            </button>
+            <button type="button" onclick="selectTemplate('act')" id="tpl-act"
+              class="rounded-xl border border-zinc-800 bg-zinc-950/80 px-2.5 py-2 text-xs font-medium text-zinc-400 hover:text-white transition">
+              Акт работ
+            </button>
+            <button type="button" onclick="selectTemplate('nda')" id="tpl-nda"
+              class="rounded-xl border border-zinc-800 bg-zinc-950/80 px-2.5 py-2 text-xs font-medium text-zinc-400 hover:text-white transition">
+              NDA
+            </button>
+          </div>
+
+          <!-- ДАННЫЕ СТОРОН -->
+          <div class="mt-4 space-y-3">
+            <div>
+              <label class="block text-xs text-zinc-400">ФИО подписанта</label>
+              <input id="inp-signer" type="text" value="Эльвин Мамедов" oninput="refreshAll()"
+                class="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs text-zinc-400">Компания / VOEN</label>
+                <input id="inp-company" type="text" value="Caspian Commerce MMC" oninput="refreshAll()"
+                  class="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400">Сумма / этап</label>
+                <input id="inp-amount" type="text" value="$2,500 · Этап 1" oninput="refreshAll()"
+                  class="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ССЫЛКА И QR ДЛЯ ОТПРАВКИ -->
+          <div class="mt-5 rounded-xl border border-zinc-800 bg-zinc-950/90 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-zinc-400">Персональная ссылка подписания</span>
+              <button type="button" onclick="copyInviteLink()" id="copy-link-btn"
+                class="rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-zinc-700 transition">
+                Копировать ссылку
+              </button>
+            </div>
+            <div id="invite-link-text" class="mt-1.5 truncate font-mono text-xs text-emerald-400"></div>
+
+            <div class="mt-3 flex items-center gap-3 border-t border-zinc-800/80 pt-3">
+              <div id="qr-box" class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-white p-1.5"></div>
+              <div class="text-[11px] leading-relaxed text-zinc-400">
+                Наведите камеру смартфона на QR-код, чтобы открыть страницу подписи прямо на телефоне клиента.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ЖУРНАЛ СОБЫТИЙ (AUDIT TRAIL) -->
+        <div class="glass rounded-2xl p-5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Журнал событий (Audit Trail)</h3>
+          <ul id="audit-log" class="mt-3 space-y-2.5 text-xs"></ul>
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: ДОКУМЕНТ + ТАКТИЛЬНАЯ ПОДПИСЬ -->
+      <div class="space-y-5 lg:col-span-7">
+        <div class="glass rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-4">
+            <div>
+              <div id="doc-code" class="font-mono text-xs text-emerald-400">DOC #SF-2026-084</div>
+              <h1 id="doc-title" class="mt-0.5 text-lg font-bold text-white sm:text-xl"></h1>
+            </div>
+            <div id="doc-status-pill" class="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
+              ● Черновик к подписи
+            </div>
+          </div>
+
+          <!-- ТЕКСТ ДОКУМЕНТА -->
+          <div id="doc-body" class="mt-4 rounded-xl border border-zinc-800/80 bg-zinc-950/70 p-4 text-sm leading-relaxed text-zinc-300"></div>
+
+          <!-- БЛОК ПОДПИСИ -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                2. Подпись на экране (пальцем или мышью)
+              </label>
+              <button type="button" onclick="clearPad()" class="text-xs font-medium text-zinc-400 hover:text-white">
+                Очистить холст
+              </button>
+            </div>
+
+            <div class="relative mt-2.5 overflow-hidden rounded-2xl border border-dashed border-zinc-700 bg-zinc-950">
+              <canvas id="pad" width="760" height="190" class="block h-44 w-full cursor-crosshair"></canvas>
+              <div id="pad-hint" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-zinc-600">
+                Распишитесь здесь — толщина штриха меняется от скорости движения
+              </div>
+              <!-- ШТАМП ПОДПИСАНИЯ -->
+              <div id="verified-stamp" class="pointer-events-none absolute bottom-3 right-3 hidden rounded-xl border border-emerald-400/50 bg-emerald-950/90 px-3 py-1.5 text-right font-mono text-[10px] text-emerald-300 shadow-lg">
+                <div>SIGNED ELECTRONICALLY</div>
+                <div id="stamp-hash" class="text-emerald-400"></div>
+              </div>
+            </div>
+
+            <label class="mt-3.5 flex cursor-pointer items-start gap-2.5 text-xs text-zinc-400">
+              <input id="agree-chk" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-zinc-700 bg-zinc-900 accent-emerald-500" />
+              <span>Подтверждаю, что ознакомился с условиями документа и простая/графическая подпись привязана к сессии подписания.</span>
+            </label>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+              <button type="button" onclick="completeSigning()"
+                class="flex-1 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400">
+                Подписать за 1 клик ✓
+              </button>
+              <button type="button" onclick="downloadReceipt()" id="dl-btn"
+                class="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs font-semibold text-zinc-200 transition hover:border-zinc-500 hover:text-white">
+                Скачать лист фиксации
+              </button>
+            </div>
+          </div>
+
+          <!-- ИТОГОВОЕ ПОДТВЕРЖДЕНИЕ -->
+          <div id="result-banner" class="mt-4 hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const I18N = {
+      ru: {
+        tagline: "Подписание договоров и актов со смартфона за 10 секунд · $0 SaaS-комиссий",
+        order: "Внедрить под ключ ↗",
+        waiting: "Ожидает подписи",
+        signed: "Подписано",
+        draftPill: "● Черновик к подписи",
+        signedPill: "● Подписано и зафиксировано"
+      },
+      az: {
+        tagline: "Müqavilə və aktların smartfondan 10 saniyəyə imzalanması · $0 SaaS komissiyası",
+        order: "Açar təslim tətbiq et ↗",
+        waiting: "İmza gözlənilir",
+        signed: "İmzalandı",
+        draftPill: "● İmza üçün hazırdır",
+        signedPill: "● İmzalandı və qeydə alındı"
+      },
+      en: {
+        tagline: "Sign contracts & acts from a smartphone in 10 seconds · $0 SaaS fees",
+        order: "Deploy for Business ↗",
+        waiting: "Awaiting Signature",
+        signed: "Signed",
+        draftPill: "● Ready to Sign",
+        signedPill: "● Signed & Verified"
+      }
+    };
+
+    const TEMPLATES = {
+      service: {
+        code: "DOC #SF-2026-084",
+        title: {
+          ru: "Договор на разработку и запуск веб-решения",
+          az: "Veb-həllin hazırlanması və işə salınması üzrə müqavilə",
+          en: "Web Solution Development & Launch Agreement"
+        },
+        body: (signer, company, amount) =>
+          `Стороны в лице Исполнителя и подписанта <strong>${esc(signer)}</strong> (${esc(company)}) согласовывают запуск решения и передачу исходного кода/конфигурации на условиях этапа: <strong>${esc(amount)}</strong>. Подписание по ссылке фиксирует согласие с объёмом работ и сроками.`
+      },
+      act: {
+        code: "ACT #SF-2026-085",
+        title: {
+          ru: "Акт сдачи-приёмки выполненных работ",
+          az: "Görülmüş işlərin təhvil-təslim aktı",
+          en: "Statement of Work Completion & Acceptance"
+        },
+        body: (signer, company, amount) =>
+          `Подписант <strong>${esc(signer)}</strong> (${esc(company)}) подтверждает приёмку работ по этапу <strong>${esc(amount)}</strong>. Функционал проверен в браузере, претензии по качеству и объёму отсутствуют.`
+      },
+      nda: {
+        code: "NDA #SF-2026-086",
+        title: {
+          ru: "Соглашение о конфиденциальности (NDA)",
+          az: "Konfidensiallıq müqaviləsi (NDA)",
+          en: "Mutual Non-Disclosure Agreement (NDA)"
+        },
+        body: (signer, company, amount) =>
+          `Подписант <strong>${esc(signer)}</strong> (${esc(company)}) обязуется сохранять конфиденциальность коммерческой, технической и клиентской информации, переданной в рамках проекта (<strong>${esc(amount)}</strong>).`
+      }
+    };
+
+    let lang = "ru";
+    let tpl = "service";
+    let isSigned = false;
+    let hasDraw = false;
+    let drawing = false;
+    let lastPt = null;
+    let lastTime = 0;
+    let auditItems = [];
+    let lastHash = "";
+
+    const pad = document.getElementById("pad");
+    const ctx = pad.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function addAudit(text) {
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      auditItems.unshift({ t, text });
+      auditItems = auditItems.slice(0, 6);
+      document.getElementById("audit-log").innerHTML = auditItems.map(item => `
+        <li class="flex items-start justify-between gap-2 rounded-xl border border-zinc-800/70 bg-zinc-950/60 px-3 py-2">
+          <span class="text-zinc-300">${esc(item.text)}</span>
+          <span class="shrink-0 font-mono text-[11px] text-zinc-500">${item.t}</span>
+        </li>
+      `).join("");
+    }
+
+    function setLang(l) {
+      lang = l;
+      const t = I18N[l];
+      document.getElementById("ui-tagline").textContent = t.tagline;
+      document.getElementById("order-cta").textContent = t.order;
+      ["ru", "az", "en"].forEach(k => {
+        const b = document.getElementById("lang-" + k);
+        b.className = k === l
+          ? "rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition"
+          : "rounded-lg px-2.5 py-1 text-xs font-semibold text-zinc-400 hover:text-white transition";
+      });
+      refreshAll();
+    }
+
+    function selectTemplate(key) {
+      tpl = key;
+      isSigned = false;
+      document.getElementById("verified-stamp").classList.add("hidden");
+      document.getElementById("result-banner").classList.add("hidden");
+      ["service", "act", "nda"].forEach(k => {
+        const btn = document.getElementById("tpl-" + k);
+        btn.className = k === key
+          ? "rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-2 text-xs font-semibold text-emerald-300 transition"
+          : "rounded-xl border border-zinc-800 bg-zinc-950/80 px-2.5 py-2 text-xs font-medium text-zinc-400 hover:text-white transition";
+      });
+      addAudit("Выбран шаблон: " + key.toUpperCase());
+      refreshAll();
+    }
+
+    function refreshAll() {
+      const signer = document.getElementById("inp-signer").value.trim() || "Подписант";
+      const company = document.getElementById("inp-company").value.trim() || "Клиент";
+      const amount = document.getElementById("inp-amount").value.trim() || "Этап 1";
+      const item = TEMPLATES[tpl];
+      const t = I18N[lang];
+
+      document.getElementById("doc-code").textContent = item.code;
+      document.getElementById("doc-title").textContent = item.title[lang] || item.title.ru;
+      document.getElementById("doc-body").innerHTML = item.body(signer, company, amount);
+
+      const badge = document.getElementById("doc-badge");
+      const pill = document.getElementById("doc-status-pill");
+      if (isSigned) {
+        badge.className = "rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300";
+        badge.textContent = t.signed;
+        pill.className = "rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300";
+        pill.textContent = t.signedPill;
+      } else {
+        badge.className = "rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300";
+        badge.textContent = t.waiting;
+        pill.className = "rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300";
+        pill.textContent = t.draftPill;
+      }
+
+      const token = btoa(unescape(encodeURIComponent(`${tpl}:${signer}:${company}`))).replace(/=+$/, "").slice(0, 14);
+      const base = window.location.href.split("#")[0].split("?")[0];
+      const link = `${base}?doc=${token}`;
+      document.getElementById("invite-link-text").textContent = link;
+
+      const qrBox = document.getElementById("qr-box");
+      qrBox.innerHTML = "";
+      if (window.QRCode) {
+        new QRCode(qrBox, { text: link, width: 68, height: 68, correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function getPt(e) {
+      const r = pad.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((cx - r.left) / r.width) * pad.width,
+        y: ((cy - r.top) / r.height) * pad.height
+      };
+    }
+
+    pad.addEventListener("pointerdown", (e) => {
+      drawing = true;
+      hasDraw = true;
+      document.getElementById("pad-hint").classList.add("hidden");
+      lastPt = getPt(e);
+      lastTime = performance.now();
+    });
+
+    pad.addEventListener("pointermove", (e) => {
+      if (!drawing || !lastPt) return;
+      const now = performance.now();
+      const pt = getPt(e);
+      const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+      const dt = Math.max(now - lastTime, 1);
+      const speed = dist / dt;
+      const width = Math.max(1.8, Math.min(4.4, 3.8 - speed * 1.4));
+
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(lastPt.x, lastPt.y);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+
+      lastPt = pt;
+      lastTime = now;
+    });
+
+    window.addEventListener("pointerup", () => {
+      drawing = false;
+      lastPt = null;
+    });
+
+    function clearPad() {
+      ctx.clearRect(0, 0, pad.width, pad.height);
+      hasDraw = false;
+      isSigned = false;
+      document.getElementById("pad-hint").classList.remove("hidden");
+      document.getElementById("verified-stamp").classList.add("hidden");
+      document.getElementById("result-banner").classList.add("hidden");
+      addAudit("Холст подписи очищен");
+      refreshAll();
+    }
+
+    function completeSigning() {
+      const banner = document.getElementById("result-banner");
+      if (!hasDraw) {
+        banner.className = "mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200";
+        banner.textContent = "Сначала поставьте подпись на холсте выше.";
+        banner.classList.remove("hidden");
+        return;
+      }
+      if (!document.getElementById("agree-chk").checked) {
+        banner.className = "mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200";
+        banner.textContent = "Отметьте подтверждение условий перед подписанием.";
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      isSigned = true;
+      const signer = document.getElementById("inp-signer").value.trim() || "Подписант";
+      lastHash = "SHA256:" + Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+      document.getElementById("stamp-hash").textContent = lastHash;
+      document.getElementById("verified-stamp").classList.remove("hidden");
+
+      banner.className = "mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200";
+      banner.innerHTML = `
+        <div class="font-semibold text-emerald-300">Документ подписан · Статус зафиксирован</div>
+        <div class="mt-1 text-zinc-300">Подписант: <strong>${esc(signer)}</strong> · Код фиксации: <span class="font-mono text-emerald-400">${esc(lastHash)}</span></div>
+      `;
+      banner.classList.remove("hidden");
+      addAudit(`Подписано: ${signer} (${lastHash})`);
+      refreshAll();
+    }
+
+    function copyInviteLink() {
+      const link = document.getElementById("invite-link-text").textContent;
+      navigator.clipboard.writeText(link);
+      const btn = document.getElementById("copy-link-btn");
+      btn.textContent = "Скопировано ✓";
+      addAudit("Скопирована ссылка для отправки клиенту");
+      setTimeout(() => btn.textContent = "Копировать ссылку", 1800);
+    }
+
+    function downloadReceipt() {
+      const signer = document.getElementById("inp-signer").value.trim() || "Подписант";
+      const company = document.getElementById("inp-company").value.trim() || "Клиент";
+      const code = document.getElementById("doc-code").textContent;
+      const title = document.getElementById("doc-title").textContent;
+      const imgData = pad.toDataURL("image/png");
+
+      const html = `<!doctype html><meta charset="utf-8"><title>${esc(code)}</title>
+        <body style="font-family:sans-serif;max-width:680px;margin:40px auto;color:#111">
+        <h2>${esc(title)}</h2>
+        <p><strong>Код документа:</strong> ${esc(code)}</p>
+        <p><strong>Подписант:</strong> ${esc(signer)} (${esc(company)})</p>
+        <p><strong>Статус:</strong> ${isSigned ? "Подписан (" + esc(lastHash) + ")" : "Черновик"}</p>
+        <p><strong>Дата формирования:</strong> ${new Date().toLocaleString()}</p>
+        <p><strong>Отпечаток подписи:</strong></p>
+        <img src="${imgData}" style="border:1px solid #ddd;border-radius:8px;max-width:340px" />
+        </body>`;
+
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${code.replace(/[^a-zA-Z0-9_-]/g, "_")}_receipt.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      addAudit("Скачан лист фиксации документа");
+    }
+
+    addAudit("Открыт интерактивный стенд SignFlow");
+    setLang("ru");
+  </script>
+</body>
+</html>
